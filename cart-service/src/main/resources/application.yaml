@@ -43,3 +43,8 @@ knife4j:
         api-rule: package
         api-rule-resources:
           - com.hmall.cart.controller
+feign:
+  okhttp:
+    enabled: true
+  httpclient:
+    enabled: false

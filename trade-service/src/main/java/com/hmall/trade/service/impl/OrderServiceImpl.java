@@ -59,7 +59,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         // 1.4.基于商品价格、购买数量计算商品总价：totalFee
         int total = 0;
         for (ItemDTO item : items) {
-            total += item.getPrice()  * itemNumMap.get(item.getId());
+            total += item.getPrice() * itemNumMap.get(item.getId());
         }
         order.setTotalFee(total);
         // 1.5.其它属性
@@ -73,15 +73,15 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         List<OrderDetail> details = buildDetails(order.getId(), items, itemNumMap);
         detailService.saveBatch(details);
 
-        // 3.扣减库存
+        // 3.清理购物车商品
+        cartClient.deleteCartItemByIds(itemIds);
+
+        // 4.扣减库存
         try {
             itemClient.deductStock(detailDTOS);
         } catch (Exception e) {
             throw new RuntimeException("库存不足！");
         }
-
-        // 4.清理购物车商品
-        cartClient.deleteCartItemByIds(itemIds);
         return order.getId();
     }
 
